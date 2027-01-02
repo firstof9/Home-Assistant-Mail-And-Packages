@@ -15,7 +15,7 @@ pytest-timeout
 pytest-homeassistant>=2026.12.0
 # AnyIO 4.17 uses process-wide worker threads; HA's per-test leak check
 # requires task-scoped workers. Remove when the test plugin supports the pool.
-anyio<4.17
+anyio<4.18
 freezegun
 cython
 PyTurboJPEG
