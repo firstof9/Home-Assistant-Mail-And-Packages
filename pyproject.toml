@@ -1,3 +1,41 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mail-and-packages"
+version = "0.0.0"
+requires-python = ">=3.14.2"
+dependencies = [
+    "Pillow>=9.0",
+    "beautifulsoup4",
+    "dateparser",
+    "aioimaplib",
+]
+
+[project.optional-dependencies]
+test = [
+    "av",
+    "aiohttp_cors",
+    "pytest",
+    "pytest-aiohttp",
+    "pytest-asyncio",
+    "pytest-cov",
+    "pytest-timeout",
+    "pytest-homeassistant>=2026.12.4",
+    "anyio<4.17",
+    "freezegun",
+    "cython",
+    "PyTurboJPEG",
+    "tox>=4.21",
+    "ruff>=0.17.8",
+    "pycares>=4.11.0",
+    "mypy",
+]
+
+[tool.setuptools.packages.find]
+include = ["custom_components*"]
+
 [tool.ruff]
 line-length = 88
 indent-width = 4
@@ -157,7 +195,6 @@ ignore = [
   "TRY003", # Avoid specifying long messages outside the exception class
   "TRY400", # Use `logging.exception` instead of `logging.error`
   # Ignored due to performance: https://github.com/charliermarsh/ruff/issues/2923
-  "UP038", # Use `X | Y` in `isinstance` call instead of `(X, Y)`
   "UP046", # Non PEP 695 generic class
   "UP047", # Non PEP 696 generic function
   "UP049", # Avoid private type parameter names
@@ -196,6 +233,27 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 timeout = 30
 addopts = "--cov=custom_components/mail_and_packages --cov-report=xml"
+
+[tool.mypy]
+python_version = "3.14"
+show_error_codes = true
+ignore_errors = true
+follow_imports = "silent"
+ignore_missing_imports = true
+warn_incomplete_stub = true
+warn_redundant_casts = true
+warn_unused_configs = true
+
+[tool.tox]
+requires = ["tox>=4.21"]
+env_list = ["py314"]
+skip_missing_interpreters = true
+ignore_base_python_conflict = true
+no_package = true
+
+[tool.tox.env_run_base]
+deps = [".[test]"]
+commands = [["pytest", "{posargs}"]]
 
 [dependency-groups]
 homeassistant = [

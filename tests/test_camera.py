@@ -584,6 +584,7 @@ async def test_amazon_camera_with_image_data(
     """Test Amazon camera with image data."""
     # Setup integration manually to ensure mocks are active
     entry = integration
+    await hass.async_block_till_done()
     amazon_eid = resolve_entity_id(
         entity_registry, entry.entry_id, "camera", "amazon_camera"
     )
@@ -745,6 +746,7 @@ async def test_amazon_camera_default_image_path(
 ):
     """Test Amazon camera uses correct default image path."""
     entry = integration
+    await hass.async_block_till_done()
     amazon_eid = resolve_entity_id(
         entity_registry, entry.entry_id, "camera", "amazon_camera"
     )
@@ -2297,6 +2299,7 @@ async def test_camera_fallback_to_recent_file(
 ):
     """Test that camera falls back to the most recent file if specific image is missing."""
     entry = integration
+    await hass.async_block_till_done()
     amazon_eid = resolve_entity_id(
         entity_registry, entry.entry_id, "camera", "amazon_camera"
     )
