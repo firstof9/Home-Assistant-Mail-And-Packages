@@ -21,7 +21,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.config_flow import (
     DEFAULT_FOLDER,
@@ -5954,7 +5954,7 @@ async def test_oauth_config_flow_selection(hass, mock_imap_no_email):
     # In imap_config step, submitting it should start OAuth config entry creation
     with patch(
         "homeassistant.helpers.config_entry_oauth2_flow.AbstractOAuth2FlowHandler.async_step_pick_implementation",
-        return_value={"type": "abort", "reason": "testing_oauth"},
+        return_value={"type": FlowResultType.ABORT, "reason": "testing_oauth"},
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -6039,7 +6039,7 @@ async def test_oauth_reconfig_flow_selection(hass, mock_imap_no_email, integrati
 
     with patch(
         "homeassistant.helpers.config_entry_oauth2_flow.AbstractOAuth2FlowHandler.async_step_pick_implementation",
-        return_value={"type": "abort", "reason": "testing_oauth"},
+        return_value={"type": FlowResultType.ABORT, "reason": "testing_oauth"},
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -7355,7 +7355,7 @@ async def test_oauth_reauth_flow(hass):
     # Trigger external authentication for non-password authentication types
     with patch(
         "custom_components.mail_and_packages.config_flow.MailAndPackagesFlowHandler.async_step_pick_implementation",
-        return_value={"type": "external", "url": "http://fake"},
+        return_value={"type": FlowResultType.EXTERNAL_STEP, "url": "http://fake"},
     ):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],

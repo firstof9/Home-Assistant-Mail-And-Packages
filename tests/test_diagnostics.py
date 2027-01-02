@@ -2,7 +2,7 @@
 
 import pytest
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.const import CONF_AMAZON_FWDS, DOMAIN
 from custom_components.mail_and_packages.diagnostics import (

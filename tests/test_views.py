@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 from aiohttp import web
 from homeassistant.components.http import KEY_AUTHENTICATED
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.const import DOMAIN
 from custom_components.mail_and_packages.views import (

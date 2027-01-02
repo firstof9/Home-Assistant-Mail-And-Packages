@@ -1,12 +1,12 @@
 """Tests for camera component."""
 
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, PropertyMock, call, mock_open, patch
+from unittest.mock import MagicMock, PropertyMock, call, mock_open, patch
 
 import pytest
 from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.camera import (
     MailCam,
@@ -2348,7 +2348,7 @@ async def test_camera_fallback_to_recent_file(
         ) as mock_path_class,
         patch(
             "custom_components.mail_and_packages.camera.anyio.Path.exists",
-            new_callable=AsyncMock,
+            autospec=True,
             side_effect=mock_path_exists,
         ),
     ):

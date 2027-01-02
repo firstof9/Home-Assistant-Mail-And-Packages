@@ -14,7 +14,7 @@ from homeassistant.components.application_credentials import (
 from homeassistant.const import CONF_HOST, CONF_USERNAME
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.application_credentials import (
     OAUTH_SERVERS,

@@ -2,18 +2,20 @@
 
 import datetime as dt
 import errno
+import inspect
 import threading
 import time
 from pathlib import Path
 from unittest import mock
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import aiohttp
 import aioimaplib
 import pytest
 from aioresponses import aioresponses
 from homeassistant import loader
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.const import (
     CONF_AMAZON_DOMAIN,
@@ -35,7 +37,7 @@ from tests.const import (
     FAKE_UPDATE_DATA_BIN,
 )
 
-pytest_plugins = "pytest_homeassistant_custom_component"
+pytest_plugins = "pytest_homeassistant"
 pytestmark = pytest.mark.asyncio
 
 
@@ -98,6 +100,31 @@ def _generate_fetch_side_effect(content):
 def mock_report_usage():
     """Automatically mock homeassistant.helpers.frame.report_usage across all tests."""
     with patch("homeassistant.helpers.frame.report_usage"):
+        yield
+
+
+@pytest.fixture
+def expected_lingering_timers() -> bool:
+    """Allow lingering timers during test teardown under pytest-homeassistant."""
+    return True
+
+
+@pytest.fixture(autouse=True)
+def patch_aioresponses_aiohttp_314():
+    """Compat shim: aioresponses 0.7.9 omits stream_writer required by aiohttp 3.14+."""
+    sig = inspect.signature(aiohttp.ClientResponse.__init__)
+    if "stream_writer" not in sig.parameters:
+        yield
+        return
+
+    orig_init = aiohttp.ClientResponse.__init__
+
+    def _compat_init(self, *args, **kwargs):
+        if kwargs.get("stream_writer") is None:
+            kwargs["stream_writer"] = kwargs.get("writer") or MagicMock(output_size=0)
+        return orig_init(self, *args, **kwargs)
+
+    with patch.object(aiohttp.ClientResponse, "__init__", _compat_init):
         yield
 
 

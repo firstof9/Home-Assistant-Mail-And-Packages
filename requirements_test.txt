@@ -6,13 +6,14 @@ pytest
 pytest-aiohttp
 pytest-asyncio
 pytest-cov
-# Floor pytest-homeassistant-custom-component so the test stack resolves
+pytest-timeout
+# Floor pytest-homeassistant so the test stack resolves
 # deterministically across pip and uv. Without a floor, a highest-version
 # resolver (e.g. `uv pip install -r requirements_test.txt`) backtracks the
 # whole set to a 2016-era stack (homeassistant 0.31, pytest 6) that will not
 # import on modern Python; this pin drags a matching modern homeassistant +
-# pytest ecosystem via phcc's exact dependency pins, matching CI.
-pytest-homeassistant-custom-component>=0.13.300
+# pytest ecosystem via its exact dependency pins, matching CI.
+pytest-homeassistant>=2026.12.0
 # AnyIO 4.17 uses process-wide worker threads; HA's per-test leak check
 # requires task-scoped workers. Remove when the test plugin supports the pool.
 anyio<4.17
@@ -21,5 +22,5 @@ cython
 PyTurboJPEG
 tox<4
 ruff>=0.15.0
-pycares>=4.11.0,<5.0.0  # Pin <5.0.0 for aiodns compatibility, >=4.11.0 for py3.13
+pycares>=4.11.0  # >=4.11.0 for py3.13; allow 5.x for aiodns 4.x (HA 2026.12+)
 mypy

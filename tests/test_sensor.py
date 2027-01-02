@@ -11,7 +11,7 @@ from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_USERNAME
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mail_and_packages.const import (
     AMAZON_ATTEMPTED,
@@ -329,6 +329,7 @@ async def test_image_path_sensor_url_ha_cloud(hass):
     mock_cloud = types.ModuleType("homeassistant.components.cloud")
     mock_cloud.CloudNotAvailable = Exception
     mock_cloud.async_remote_ui_url = MagicMock(return_value=cloud_url)
+    mock_cloud.async_remote_ui_urls = MagicMock(return_value=[cloud_url])
 
     with patch.dict(sys.modules, {"homeassistant.components.cloud": mock_cloud}):
         result = sensor._get_base_url()
@@ -367,6 +368,7 @@ async def test_image_path_sensor_url_ha_cloud_unavailable(hass):
     mock_cloud = types.ModuleType("homeassistant.components.cloud")
     mock_cloud.CloudNotAvailable = _CloudNotAvailable
     mock_cloud.async_remote_ui_url = MagicMock(side_effect=_CloudNotAvailable())
+    mock_cloud.async_remote_ui_urls = MagicMock(side_effect=_CloudNotAvailable())
 
     with patch.dict(sys.modules, {"homeassistant.components.cloud": mock_cloud}):
         result = sensor._get_base_url()
