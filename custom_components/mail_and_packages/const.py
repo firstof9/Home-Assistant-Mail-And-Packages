@@ -262,7 +262,7 @@ AMAZON_IMG_LIST = [
     "jp-prod-temp.s3.us-west-2.amazonaws.com",
 ]
 AMAZON_IMG_PATTERN = (
-    "(https://)([\\w_-]+(?:(?:\\.[\\w_-]+)+))([\\w.,@?^=%&:/~+#-;]*[\\w@?^=%&/~+#-;])?"
+    "(https://)([\\w_-]+(?:(?:\\.[\\w_-]+)+))([\\w.,@?^=%&:/~+#;-]*[\\w@?^=%&/~+#;-])?"
 )
 AMAZON_HUB = "amazon_hub"
 AMAZON_HUB_CODE = "amazon_hub_code"
