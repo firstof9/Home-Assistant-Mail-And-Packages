@@ -34,12 +34,15 @@ categories:
       - "bugfix"
       - "bug"
   - title: "🔧 Maintenance 🔧"
+    collapse-after: 3
     labels:
       - "chore"
   - title: "🎓 Code Quality 🎓"
+    collapse-after: 3
     labels:
       - "code-quality"
   - title: "📚 Documentation 📚"
+    collapse-after: 3
     labels:
       - "documentation"
 template: |

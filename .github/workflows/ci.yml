@@ -3,10 +3,20 @@ name: CI
 on:
   workflow_dispatch:
   pull_request:
+    paths:
+      - "custom_components/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "conftest.py"
   push:
     branches:
       - dev
       - ci-updates
+    paths:
+      - "custom_components/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "conftest.py"
 
 permissions: read-all
 
