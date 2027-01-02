@@ -1,7 +1,6 @@
 -r requirements.txt
 av
 aiohttp_cors
-aioresponses
 pytest
 pytest-aiohttp
 pytest-asyncio

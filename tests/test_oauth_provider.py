@@ -96,22 +96,19 @@ def _mock_token_servers(aioclient_mock) -> None:
     for url, name in ((GOOGLE_TOKEN_URL, "gmail"), (MICROSOFT_TOKEN_URL, "outlook")):
         aioclient_mock.post(
             url,
-            payload={
+            json={
                 "access_token": f"{name}_new",
                 "refresh_token": f"{name}_refresh",
                 "token_type": "Bearer",
                 "expires_in": 3600,
             },
-            repeat=True,
         )
 
 
 def _token_requests(aioclient_mock) -> dict[str, str]:
     """Map each refresh token sent to the URL it was sent to."""
     return {
-        call.kwargs["data"]["refresh_token"]: str(url)
-        for (_, url), calls in aioclient_mock.requests.items()
-        for call in calls
+        call[2]["refresh_token"]: str(call[1]) for call in aioclient_mock.mock_calls
     }
 
 

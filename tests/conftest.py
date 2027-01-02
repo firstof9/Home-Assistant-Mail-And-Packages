@@ -2,20 +2,18 @@
 
 import datetime as dt
 import errno
-import inspect
 import threading
 import time
 from pathlib import Path
 from unittest import mock
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import aiohttp
 import aioimaplib
 import pytest
-from aioresponses import aioresponses
 from homeassistant import loader
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import mock_aiohttp_client
 
 from custom_components.mail_and_packages.const import (
     CONF_AMAZON_DOMAIN,
@@ -107,25 +105,6 @@ def mock_report_usage():
 def expected_lingering_timers() -> bool:
     """Allow lingering timers during test teardown under pytest-homeassistant."""
     return True
-
-
-@pytest.fixture(autouse=True)
-def patch_aioresponses_aiohttp_314():
-    """Compat shim: aioresponses 0.7.9 omits stream_writer required by aiohttp 3.14+."""
-    sig = inspect.signature(aiohttp.ClientResponse.__init__)
-    if "stream_writer" not in sig.parameters:
-        yield
-        return
-
-    orig_init = aiohttp.ClientResponse.__init__
-
-    def _compat_init(self, *args, **kwargs):
-        if kwargs.get("stream_writer") is None:
-            kwargs["stream_writer"] = kwargs.get("writer") or MagicMock(output_size=0)
-        return orig_init(self, *args, **kwargs)
-
-    with patch.object(aiohttp.ClientResponse, "__init__", _compat_init):
-        yield
 
 
 @pytest.fixture(autouse=True)
@@ -1224,14 +1203,14 @@ def mock_imap_post_nl_exception(mock_imap):
 @pytest.fixture
 def aioclient_mock():
     """Fixture to mock aioclient calls."""
-    with aioresponses() as mock_aiohttp:
+    with mock_aiohttp_client() as mock_aiohttp:
         mock_headers = {"content-type": "image/gif"}
         image_file = Path("tests/test_emails/mail_none.gif").read_bytes()
         mock_aiohttp.get(
             "http://fake.website.com/not/a/real/website/image.jpg",
             status=200,
             headers=mock_headers,
-            body=image_file,
+            content=image_file,
         )
 
         yield mock_aiohttp
@@ -1240,7 +1219,7 @@ def aioclient_mock():
 @pytest.fixture
 def aioclient_mock_error():
     """Fixture to mock aioclient calls."""
-    with aioresponses() as mock_aiohttp:
+    with mock_aiohttp_client() as mock_aiohttp:
         mock_headers = {"content-type": "image/gif"}
         image_file = Path("tests/test_emails/mail_none.gif").read_bytes()
 
@@ -1248,7 +1227,7 @@ def aioclient_mock_error():
             "http://fake.website.com/not/a/real/website/image.jpg",
             status=404,
             headers=mock_headers,
-            body=image_file,
+            content=image_file,
         )
 
         yield mock_aiohttp

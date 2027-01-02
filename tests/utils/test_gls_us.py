@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 import aiohttp
 import pytest
-from aioresponses import aioresponses
 
 from custom_components.mail_and_packages.utils.gls_us import (
     GLS_US_SUMMARIES_URL,
@@ -55,37 +54,32 @@ async def _download(hass, tmp_path, tracking=None):
 
 
 @pytest.mark.asyncio
-async def test_saves_delivery_photo(hass, tmp_path):
+async def test_saves_delivery_photo(hass, tmp_path, aioclient_mock):
     """A delivered shipment with a photo is saved under the shipper's folder."""
     (tmp_path / "butcherbox").mkdir()
-    with aioresponses() as mock:
-        mock.post(
-            GLS_US_SUMMARIES_URL, payload=_summary(_shipment(1747742656, "2026-10-09"))
-        )
-        mock.get(POD_URL, payload=_pod())
+    aioclient_mock.post(
+        GLS_US_SUMMARIES_URL, json=_summary(_shipment(1747742656, "2026-10-09"))
+    )
+    aioclient_mock.get(POD_URL, json=_pod())
 
-        assert await _download(hass, tmp_path) is True
+    assert await _download(hass, tmp_path) is True
 
-        pod_call = next(
-            call
-            for (method, url), calls in mock.requests.items()
-            if method == "GET"
-            for call in calls
-        )
-    assert pod_call.kwargs["params"] == {"stopId": "1747742656", "isMasked": "true"}
+    pod_call = next(call for call in aioclient_mock.mock_calls if call[0] == "GET")
+    assert pod_call[1].query == {"stopId": "1747742656", "isMasked": "true"}
     assert (tmp_path / "butcherbox" / "butcherbox_delivery.jpg").read_bytes() == PHOTO
 
 
 @pytest.mark.asyncio
-async def test_sends_every_tracking_number_in_one_lookup(hass, tmp_path):
+async def test_sends_every_tracking_number_in_one_lookup(
+    hass, tmp_path, aioclient_mock
+):
     """GLS USA takes a comma-separated list and skips numbers it doesn't know."""
-    with aioresponses() as mock:
-        mock.post(GLS_US_SUMMARIES_URL, payload=_summary())
+    aioclient_mock.post(GLS_US_SUMMARIES_URL, json=_summary())
 
-        assert await _download(hass, tmp_path, ["SH1", "SH2"]) is False
+    assert await _download(hass, tmp_path, ["SH1", "SH2"]) is False
 
-        ((_, calls),) = mock.requests.items()
-    assert calls[0].kwargs["json"] == {"trackingNumbers": "SH1,SH2", "isFreight": False}
+    (call,) = aioclient_mock.mock_calls
+    assert call[2] == {"trackingNumbers": "SH1,SH2", "isFreight": False}
 
 
 def test_picks_most_recent_delivery_with_a_photo():
@@ -102,19 +96,19 @@ def test_picks_most_recent_delivery_with_a_photo():
 
 
 @pytest.mark.asyncio
-async def test_no_tracking_numbers_makes_no_request(hass, tmp_path):
+async def test_no_tracking_numbers_makes_no_request(hass, tmp_path, aioclient_mock):
     """Nothing to look up means no call to GLS USA at all."""
-    with aioresponses() as mock:
-        assert await _download(hass, tmp_path, []) is False
-        assert not mock.requests
+    assert await _download(hass, tmp_path, []) is False
+    assert not aioclient_mock.mock_calls
 
 
 @pytest.mark.asyncio
-async def test_unknown_shipment(hass, tmp_path):
+async def test_unknown_shipment(hass, tmp_path, aioclient_mock):
     """GLS USA answers an unknown number with an empty list, not an error."""
-    with aioresponses() as mock:
-        mock.post(GLS_US_SUMMARIES_URL, payload={"shipments": [], "isSuccess": False})
-        assert await _download(hass, tmp_path) is False
+    aioclient_mock.post(
+        GLS_US_SUMMARIES_URL, json={"shipments": [], "isSuccess": False}
+    )
+    assert await _download(hass, tmp_path) is False
     assert not (tmp_path / "butcherbox").exists()
 
 
@@ -130,43 +124,37 @@ async def test_unknown_shipment(hass, tmp_path):
     ],
 )
 async def test_failures_save_nothing(
-    hass, tmp_path, summary_status, pod_status, pod_body
+    hass, tmp_path, aioclient_mock, summary_status, pod_status, pod_body
 ):
     """Every failure returns False so the caller falls back to its placeholder."""
     (tmp_path / "butcherbox").mkdir()
-    with aioresponses() as mock:
-        mock.post(
-            GLS_US_SUMMARIES_URL,
-            status=summary_status,
-            payload=_summary(_shipment(1747742656, "2026-10-09")),
-        )
-        if pod_status is not None:
-            mock.get(POD_URL, status=pod_status, payload=pod_body)
+    aioclient_mock.post(
+        GLS_US_SUMMARIES_URL,
+        status=summary_status,
+        json=_summary(_shipment(1747742656, "2026-10-09")),
+    )
+    if pod_status is not None:
+        aioclient_mock.get(POD_URL, status=pod_status, json=pod_body)
 
-        assert await _download(hass, tmp_path) is False
+    assert await _download(hass, tmp_path) is False
     assert not _saved_files(tmp_path / "butcherbox")
 
 
 @pytest.mark.asyncio
-async def test_network_error(hass, tmp_path):
+async def test_network_error(hass, tmp_path, aioclient_mock):
     """A network failure is logged and treated as no photo."""
-    with aioresponses() as mock:
-        mock.post(GLS_US_SUMMARIES_URL, exception=aiohttp.ClientError("boom"))
-        assert await _download(hass, tmp_path) is False
+    aioclient_mock.post(GLS_US_SUMMARIES_URL, exc=aiohttp.ClientError("boom"))
+    assert await _download(hass, tmp_path) is False
 
 
 @pytest.mark.asyncio
-async def test_oversized_photo_is_discarded(hass, tmp_path):
+async def test_oversized_photo_is_discarded(hass, tmp_path, aioclient_mock):
     """A photo over the size cap is not written."""
     (tmp_path / "butcherbox").mkdir()
-    with (
-        aioresponses() as mock,
-        patch("custom_components.mail_and_packages.utils.gls_us._MAX_IMAGE_SIZE", 4),
-    ):
-        mock.post(
-            GLS_US_SUMMARIES_URL, payload=_summary(_shipment(1747742656, "2026-10-09"))
-        )
-        mock.get(POD_URL, payload=_pod())
-
+    aioclient_mock.post(
+        GLS_US_SUMMARIES_URL, json=_summary(_shipment(1747742656, "2026-10-09"))
+    )
+    aioclient_mock.get(POD_URL, json=_pod())
+    with patch("custom_components.mail_and_packages.utils.gls_us._MAX_IMAGE_SIZE", 4):
         assert await _download(hass, tmp_path) is False
     assert not _saved_files(tmp_path / "butcherbox")
