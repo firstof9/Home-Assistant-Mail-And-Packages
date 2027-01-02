@@ -19,7 +19,7 @@ anyio<4.17
 freezegun
 cython
 PyTurboJPEG
-tox<4
+tox<5
 ruff>=0.15.0
 pycares>=4.11.0  # >=4.11.0 for py3.13; allow 5.x for aiodns 4.x (HA 2026.12+)
 mypy
