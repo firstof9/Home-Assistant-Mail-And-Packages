@@ -20,5 +20,9 @@ jobs:
           egress-policy: audit
 
       - uses: release-drafter/release-drafter@c2e2804cc59f45f57076a99af580d0fedb697927 # v7.3.0
+        with:
+          config-name: ${{ github.ref_name == 'dev' && 'release-drafter-beta.yml' || 'release-drafter.yml' }}
+          prerelease: ${{ github.ref_name == 'dev' }}
+          commitish: ${{ github.ref_name }} # codespell:ignore commitish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

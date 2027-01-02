@@ -1,0 +1,4 @@
+_extends: release-drafter.yml
+prerelease: true
+prerelease-identifier: "beta"
+include-pre-releases: true
