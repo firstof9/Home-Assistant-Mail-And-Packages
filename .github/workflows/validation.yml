@@ -27,4 +27,4 @@ jobs:
             category: "integration"
 
         - name: Hassfest validation
-          uses: "home-assistant/actions/hassfest@f6f29a7ee3fa0eccadf3620a7b9ee00ab54ec03b" # master
+          uses: "home-assistant/actions/hassfest@b379f2a9b424a9f96f6a40905d6c60cf5dae277b" # master
